@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片搜索</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+        
+        .search-box {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .search-options {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .options-help {
+            width: 100%;
+            color: #6c7a89;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: -6px;
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .mode-button {
+            border: 1px solid #d0d7de;
+            background: #fff;
+            color: #2c3e50;
+            border-radius: 16px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .mode-button.active {
+            background: #3498db;
+            border-color: #3498db;
+            color: #fff;
+        }
+
+        .upload-row {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .upload-row.visible {
+            display: flex;
+        }
+        
+        .option-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .option-action {
+            border: 1px solid #d0d7de;
+            background: #fff;
+            color: #2c3e50;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .option-action:hover {
+            background: #f6f8fa;
+        }
+        
+        .option-label {
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .option-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            width: 80px;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .slider {
+            width: 150px;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+        }
+        
+        .slider-value {
+            font-size: 14px;
+            color: #555;
+            min-width: 45px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .search-button {
+            padding: 15px 30px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .search-button:hover {
+            background: #2980b9;
+        }
+        
+        .search-button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .result-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+        
+        .result-info {
+            padding: 15px;
+        }
+        
+        .result-score {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .result-subscore {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-bottom: 4px;
+        }
+
+        .result-level {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #ecf5ff;
+            color: #2c3e50;
+            margin-bottom: 6px;
+        }
+        
+        .result-path {
+            font-size: 12px;
+            color: #95a5a6;
+            word-break: break-all;
+        }
+        
+        .no-results {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+            padding: 40px;
+        }
+        
+        .error {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .stats {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 图片搜索引擎</h1>
+            <p>基于多模态AI的智能图片搜索</p>
+        </div>
+        
+        <div class="search-box">
+            <div class="mode-switch" id="modeSwitch">
+                <button type="button" class="mode-button active" data-mode="text">文搜图</button>
+                <button type="button" class="mode-button" data-mode="image">图搜图</button>
+                <button type="button" class="mode-button" data-mode="multimodal">图文搜图</button>
+            </div>
+
+            <form class="search-form" id="searchForm">
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    id="searchInput" 
+                    placeholder="输入搜索关键词，如：猫、风景、汽车..."
+                >
+                <button type="submit" class="search-button" id="searchButton">
+                    搜索
+                </button>
+            </form>
+
+            <div class="upload-row" id="uploadRow">
+                <label class="option-label" for="imageInput">上传查询图片:</label>
+                <input type="file" id="imageInput" accept=".jpg,.jpeg,.png,.bmp,.gif,.webp,.tiff">
+                <span class="option-label" id="imageHint">图搜图和图文搜图需要上传图片</span>
+            </div>
+            
+            <div class="search-options">
+                <div class="option-group">
+                    <label class="option-label" for="resultCount">返回结果数量:</label>
+                    <input 
+                        type="number" 
+                        class="option-input" 
+                        id="resultCount" 
+                        min="1" 
+                        max="100" 
+                        value="20"
+                    >
+                </div>
+                <div class="option-group">
+                    <label class="option-label" for="threshold">相似度阈值:</label>
+                    <div class="slider-container">
+                        <input 
+                            type="range" 
+                            class="slider" 
+                            id="threshold" 
+                            min="0" 
+                            max="100" 
+                            value="40"
+                            step="5"
+                        >
+                        <span class="slider-value" id="thresholdValue">40%</span>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label" for="targetWidth">目标宽度:</label>
+                    <input
+                        type="number"
+                        class="option-input"
+                        id="targetWidth"
+                        min="0"
+                        max="10000"
+                        value="0"
+                    >
+                </div>
+                <div class="option-group">
+                    <label class="option-label" for="targetHeight">目标高度:</label>
+                    <input
+                        type="number"
+                        class="option-input"
+                        id="targetHeight"
+                        min="0"
+                        max="10000"
+                        value="0"
+                    >
+                </div>
+                <div class="option-group">
+                    <label class="option-label" for="sizeTolerance">尺寸容差(像素):</label>
+                    <input
+                        type="number"
+                        class="option-input"
+                        id="sizeTolerance"
+                        min="0"
+                        max="10000"
+                        value="50"
+                    >
+                </div>
+                <div class="option-group">
+                    <label class="option-label" for="semanticWeight">语义权重:</label>
+                    <div class="slider-container">
+                        <input
+                            type="range"
+                            class="slider"
+                            id="semanticWeight"
+                            min="0"
+                            max="100"
+                            value="70"
+                            step="5"
+                        >
+                        <span class="slider-value" id="semanticWeightValue">70%</span>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label" for="sizeWeight">尺寸权重:</label>
+                    <div class="slider-container">
+                        <input
+                            type="range"
+                            class="slider"
+                            id="sizeWeight"
+                            min="0"
+                            max="100"
+                            value="30"
+                            step="5"
+                        >
+                        <span class="slider-value" id="sizeWeightValue">30%</span>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label" for="fusionMethod">融合方式:</label>
+                    <select class="option-input" id="fusionMethod" style="width: 110px;">
+                        <option value="weighted">weighted</option>
+                        <option value="rrf" selected>rrf</option>
+                    </select>
+                </div>
+                <div class="option-group">
+                    <label class="option-label" for="textWeight">文本权重:</label>
+                    <div class="slider-container">
+                        <input
+                            type="range"
+                            class="slider"
+                            id="textWeight"
+                            min="0"
+                            max="100"
+                            value="50"
+                            step="5"
+                        >
+                        <span class="slider-value" id="textWeightValue">50%</span>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label" for="imageWeight">图像权重:</label>
+                    <div class="slider-container">
+                        <input
+                            type="range"
+                            class="slider"
+                            id="imageWeight"
+                            min="0"
+                            max="100"
+                            value="50"
+                            step="5"
+                        >
+                        <span class="slider-value" id="imageWeightValue">50%</span>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <button type="button" class="option-action" id="resetDefaults">还原默认值</button>
+                </div>
+                <div class="options-help" id="optionsHelp">
+                    参数说明: 目标宽高为0表示不启用尺寸强约束；语义/尺寸权重用于最终重排分；融合方式可选 weighted 或 rrf；文本权重越高越偏向描述词，图像权重越高越偏向参考图内容（系统会自动归一化权重）。
+                </div>
+            </div>
+            
+            <div id="loading" class="loading" style="display: none;">
+                正在搜索中，请稍候...
+            </div>
+            
+            <div id="error" class="error" style="display: none;"></div>
+            
+            <div id="stats" class="stats"></div>
+        </div>
+        
+        <div id="results" class="results"></div>
+    </div>
+
+    <script>
+        const searchForm = document.getElementById('searchForm');
+        const searchInput = document.getElementById('searchInput');
+        const searchButton = document.getElementById('searchButton');
+        const resultCount = document.getElementById('resultCount');
+        const threshold = document.getElementById('threshold');
+        const thresholdValue = document.getElementById('thresholdValue');
+        const fusionMethod = document.getElementById('fusionMethod');
+        const textWeight = document.getElementById('textWeight');
+        const textWeightValue = document.getElementById('textWeightValue');
+        const imageWeight = document.getElementById('imageWeight');
+        const imageWeightValue = document.getElementById('imageWeightValue');
+        const targetWidth = document.getElementById('targetWidth');
+        const targetHeight = document.getElementById('targetHeight');
+        const sizeTolerance = document.getElementById('sizeTolerance');
+        const semanticWeight = document.getElementById('semanticWeight');
+        const semanticWeightValue = document.getElementById('semanticWeightValue');
+        const sizeWeight = document.getElementById('sizeWeight');
+        const sizeWeightValue = document.getElementById('sizeWeightValue');
+        const resetDefaults = document.getElementById('resetDefaults');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const results = document.getElementById('results');
+        const stats = document.getElementById('stats');
+        const modeSwitch = document.getElementById('modeSwitch');
+        const uploadRow = document.getElementById('uploadRow');
+        const imageInput = document.getElementById('imageInput');
+
+        const DEFAULT_PARAMS = {
+            threshold: 40,
+            fusionMethod: 'rrf',
+            textWeight: 50,
+            imageWeight: 50,
+            targetWidth: 0,
+            targetHeight: 0,
+            sizeTolerance: 50,
+            semanticWeight: 70,
+            sizeWeight: 30
+        };
+
+        let searchMode = 'text';
+
+        function setSearchMode(mode) {
+            searchMode = mode;
+            const modeButtons = modeSwitch.querySelectorAll('.mode-button');
+            modeButtons.forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+
+            if (mode === 'text') {
+                searchInput.placeholder = '输入搜索关键词，如：猫、风景、汽车...';
+                searchInput.required = true;
+                uploadRow.classList.remove('visible');
+            } else if (mode === 'image') {
+                searchInput.placeholder = '图搜图可留空';
+                searchInput.required = false;
+                uploadRow.classList.add('visible');
+            } else {
+                searchInput.placeholder = '输入补充描述，如：红色跑车、夜景城市...';
+                searchInput.required = false;
+                uploadRow.classList.add('visible');
+            }
+        }
+
+        modeSwitch.addEventListener('click', (event) => {
+            const target = event.target;
+            if (!target.classList.contains('mode-button')) return;
+            setSearchMode(target.dataset.mode);
+        });
+
+        searchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const query = searchInput.value.trim();
+
+            if (searchMode === 'text' && !query) return;
+            if ((searchMode === 'image' || searchMode === 'multimodal') && imageInput.files.length === 0) {
+                showError('请先上传查询图片');
+                return;
+            }
+            if (searchMode === 'multimodal' && !query) {
+                showError('图文搜图需要输入文本描述');
+                return;
+            }
+            
+            // 显示加载状态
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            results.innerHTML = '';
+            stats.innerHTML = '';
+            searchButton.disabled = true;
+            
+            try {
+                // 获取返回结果数量
+                const topK = parseInt(resultCount.value) || 20;
+                
+                // 获取相似度阈值（转换为小数）
+                const thresholdPercent = parseInt(threshold.value) / 100;
+                const selectedFusionMethod = fusionMethod.value;
+                const textWeightRatio = parseInt(textWeight.value) / 100;
+                const imageWeightRatio = parseInt(imageWeight.value) / 100;
+                const targetWidthValue = parseInt(targetWidth.value) || 0;
+                const targetHeightValue = parseInt(targetHeight.value) || 0;
+                const sizeToleranceValue = parseInt(sizeTolerance.value) || 50;
+                const semanticWeightRatio = parseInt(semanticWeight.value) / 100;
+                const sizeWeightRatio = parseInt(sizeWeight.value) / 100;
+
+                let response;
+                if (searchMode === 'text') {
+                    response = await fetch('/search', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            query: query,
+                            top_k: topK,
+                            threshold: thresholdPercent,
+                            fusion_method: selectedFusionMethod,
+                            text_weight: textWeightRatio,
+                            image_weight: imageWeightRatio,
+                            target_width: targetWidthValue,
+                            target_height: targetHeightValue,
+                            size_tolerance: sizeToleranceValue,
+                            semantic_weight: semanticWeightRatio,
+                            size_weight: sizeWeightRatio
+                        })
+                    });
+                } else {
+                    const formData = new FormData();
+                    formData.append('image', imageInput.files[0]);
+                    formData.append('top_k', String(topK));
+                    formData.append('threshold', String(thresholdPercent));
+                    formData.append('fusion_method', selectedFusionMethod);
+                    formData.append('text_weight', String(textWeightRatio));
+                    formData.append('image_weight', String(imageWeightRatio));
+                    formData.append('target_width', String(targetWidthValue));
+                    formData.append('target_height', String(targetHeightValue));
+                    formData.append('size_tolerance', String(sizeToleranceValue));
+                    formData.append('semantic_weight', String(semanticWeightRatio));
+                    formData.append('size_weight', String(sizeWeightRatio));
+                    if (searchMode === 'multimodal') {
+                        formData.append('query', query);
+                    }
+
+                    response = await fetch('/search', {
+                        method: 'POST',
+                        body: formData
+                    });
+                }
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayResults(data.results, data.query, data.search_type, data);
+                } else {
+                    showError(data.error || '搜索失败');
+                }
+            } catch (err) {
+                showError('网络错误：' + err.message);
+            } finally {
+                loading.style.display = 'none';
+                searchButton.disabled = false;
+            }
+        });
+
+        function displayResults(searchResults, query, searchType, payload = {}) {
+            if (!searchResults || searchResults.length === 0) {
+                results.innerHTML = '<div class="no-results">未找到匹配的图片</div>';
+                let emptyTips = '';
+                if (payload.size_filtered) {
+                    emptyTips = '（已启用尺寸过滤，候选可能被尺寸约束淘汰）';
+                }
+                stats.innerHTML = `搜索 "${query}" - 找到 0 个结果 ${emptyTips}`;
+                return;
+            }
+            
+            const typeLabelMap = {
+                text: '文搜图',
+                image: '图搜图',
+                multimodal: '图文搜图'
+            };
+            const typeLabel = typeLabelMap[searchType] || '搜索';
+            const queryText = query ? `"${query}"` : '图片查询';
+            stats.innerHTML = `${typeLabel} ${queryText} - 找到 ${searchResults.length} 个结果`;
+            
+            results.innerHTML = searchResults.map((result, index) => `
+                <div class="result-item">
+                    <img 
+                        src="/thumbnail?picid=${result.picid}" 
+                        alt="搜索结果 ${index + 1}"
+                        class="result-image"
+                        onclick="window.open('/image/${encodeURIComponent(result.path)}', '_blank')"
+                    >
+                    <div class="result-info">
+                        <div class="result-level">${result.similarity_level || 'unknown'}</div>
+                        <div class="result-score">校准分: ${(result.calibrated_score ?? 0).toFixed(1)}%</div>
+                        <div class="result-subscore">原始分: ${(result.raw_score * 100).toFixed(1)}%</div>
+                        ${result.final_score != null ? `<div class="result-subscore">最终分: ${(result.final_score * 100).toFixed(1)}%</div>` : ''}
+                        ${result.size_score != null ? `<div class="result-subscore">尺寸分: ${(result.size_score * 100).toFixed(1)}%</div>` : ''}
+                        ${(result.bbox_width != null && result.bbox_height != null) ? `<div class="result-subscore">BBox: ${result.bbox_width} x ${result.bbox_height}</div>` : ''}
+                        ${result.raw_text_score != null ? `<div class="result-subscore">文本分: ${(result.raw_text_score * 100).toFixed(1)}%</div>` : ''}
+                        ${result.raw_image_score != null ? `<div class="result-subscore">图像分: ${(result.raw_image_score * 100).toFixed(1)}%</div>` : ''}
+                        ${result.score_gap != null ? `<div class="result-subscore">与下一名差值: ${(result.score_gap * 100).toFixed(2)}%</div>` : ''}
+                        <div class="result-path">${result.path}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showError(message) {
+            error.textContent = message;
+            error.style.display = 'block';
+        }
+
+        // 阈值滑块事件监听
+        threshold.addEventListener('input', function() {
+            thresholdValue.textContent = this.value + '%';
+        });
+
+        textWeight.addEventListener('input', function() {
+            textWeightValue.textContent = this.value + '%';
+        });
+
+        imageWeight.addEventListener('input', function() {
+            imageWeightValue.textContent = this.value + '%';
+        });
+
+        semanticWeight.addEventListener('input', function() {
+            semanticWeightValue.textContent = this.value + '%';
+        });
+
+        sizeWeight.addEventListener('input', function() {
+            sizeWeightValue.textContent = this.value + '%';
+        });
+
+        resetDefaults.addEventListener('click', function() {
+            threshold.value = DEFAULT_PARAMS.threshold;
+            thresholdValue.textContent = DEFAULT_PARAMS.threshold + '%';
+
+            fusionMethod.value = DEFAULT_PARAMS.fusionMethod;
+
+            textWeight.value = DEFAULT_PARAMS.textWeight;
+            textWeightValue.textContent = DEFAULT_PARAMS.textWeight + '%';
+
+            imageWeight.value = DEFAULT_PARAMS.imageWeight;
+            imageWeightValue.textContent = DEFAULT_PARAMS.imageWeight + '%';
+
+            targetWidth.value = DEFAULT_PARAMS.targetWidth;
+            targetHeight.value = DEFAULT_PARAMS.targetHeight;
+            sizeTolerance.value = DEFAULT_PARAMS.sizeTolerance;
+
+            semanticWeight.value = DEFAULT_PARAMS.semanticWeight;
+            semanticWeightValue.textContent = DEFAULT_PARAMS.semanticWeight + '%';
+
+            sizeWeight.value = DEFAULT_PARAMS.sizeWeight;
+            sizeWeightValue.textContent = DEFAULT_PARAMS.sizeWeight + '%';
+        });
+
+        setSearchMode('text');
+        
+        // 页面加载时聚焦搜索框
+        searchInput.focus();
+    </script>
+</body>
+</html>

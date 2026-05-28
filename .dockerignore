@@ -1,0 +1,43 @@
+# Git and editor metadata
+.git
+.gitignore
+.claude
+.vscode
+.idea
+
+# Python caches and virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyre/
+.tox/
+.nox/
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+build/
+dist/
+
+# Local runtime artifacts
+client/thumbnails/
+*.pt
+models/
+model-cache/
+qdrant_storage/
+
+# Local data should be mounted, not baked into images
+images/
+MapGen/
+.env
+.env.*
+
+# Docs/tests are not needed in runtime images
+docs/
+client/tests/
+README.md
+requirements-dev.txt

@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+pillow
+python-multipart
+torch
+torchvision
+modelscope
+cn_clip
